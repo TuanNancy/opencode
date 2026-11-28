@@ -18,7 +18,7 @@ Body:
 - `model: Model.Ref`
 - `prompt: string`
 - `images?: Generate.File[]`
-- `n?: number`
+- `n?: number` Number of images to generate; defaults to 1
 - `aspect?: string` Aspect ratio as width:height, for example 16:9
 - `resolution?: Generate.ImageResolution`
 
@@ -32,12 +32,12 @@ Body:
 - `model: Model.Ref`
 - `prompt: string`
 - `start?: Generate.ImageFile`
-- `end?: Generate.ImageFile`
+- `end?: Generate.ImageFile_1`
 - `references?: Generate.File[]`
-- `duration?: number`
+- `duration?: number` Length in seconds
 - `aspect?: Generate.VideoAspect`
 - `resolution?: Generate.VideoResolution`
-- `sound?: boolean`
+- `sound?: boolean` Whether the video has a generated soundtrack; unset leaves the model's default
 
 Returns: `GenerateVideoCreateResponse`
 
@@ -73,7 +73,8 @@ Returns: `GenerateDecisionsResponse`
 - `Generate.DecisionTextPart`: `{ type: "text"; text: string }`
 - `Generate.ErrorAnswer`: `{ type: "error"; name: string; reason: string; message?: string }` This one question has no answer; the other answers still came back
 - `Generate.File`: `{ data: string; mime: string; name?: string }`
-- `Generate.ImageFile`: `{ data: string; mime: string; name?: string }`
+- `Generate.ImageFile`: `{ data: string; mime: string; name?: string }` Image the video starts on exactly
+- `Generate.ImageFile_1`: `{ data: string; mime: string; name?: string }` Image the video ends on exactly
 - `Generate.ImageOutput`: `{ type: "image"; data: string; mime: string; name?: string }`
 - `Generate.ImageResolution`: `"1K" | "2K" | "4K" | string` Size tier such as 1K, 2K or 4K; 1K is about as many pixels as 1024x1024 at the requested aspect
 - `Generate.ImageResult`: `{ images: Generate.ImageOutput[]; cost?: number; tokens?: Generate.Usage; native?: Record<string, unknown> }`

@@ -11,6 +11,12 @@ import { Provider } from "../src/provider.js"
 import { AbsolutePath } from "../src/schema.js"
 import { WebSearch } from "../src/websearch.js"
 
+test("optional config field descriptions survive into the JSON schema", () => {
+  const document = JSON.stringify(Schema.toJsonSchemaDocument(Config.Info))
+  expect(document).toContain("JSON schema reference for configuration validation")
+  expect(document).toContain("Default shell to use for terminal and shell tool execution")
+})
+
 describe("Config.Entry", () => {
   test("round-trips tool.use and rejects unsupported action spellings", () => {
     const input = {

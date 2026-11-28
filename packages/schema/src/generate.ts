@@ -66,7 +66,7 @@ export const ImageRequest = Schema.Struct({
   images: Schema.Array(File)
     .pipe(optional)
     .annotate(description("Edit sources or style and subject references, in order")),
-  n: PositiveInt.pipe(optional).annotate(description("Number of images to generate; defaults to 1")),
+  n: PositiveInt.annotate(description("Number of images to generate; defaults to 1")).pipe(optional),
   aspect: ImageAspect.pipe(optional),
   resolution: ImageResolution.pipe(optional),
 }).annotate({ identifier: "Generate.ImageRequest" })
@@ -115,17 +115,17 @@ export interface VideoRequest extends Schema.Schema.Type<typeof VideoRequest> {}
 export const VideoRequest = Schema.Struct({
   model: Model.Ref,
   prompt: Schema.String,
-  start: ImageFile.pipe(optional).annotate(description("Image the video starts on exactly")),
-  end: ImageFile.pipe(optional).annotate(description("Image the video ends on exactly")),
+  start: ImageFile.annotate(description("Image the video starts on exactly")).pipe(optional),
+  end: ImageFile.annotate(description("Image the video ends on exactly")).pipe(optional),
   references: Schema.Array(File)
     .pipe(optional)
     .annotate(description("Images, videos or audio that guide the subject or style without pinning a frame")),
-  duration: PositiveInt.pipe(optional).annotate(description("Length in seconds")),
+  duration: PositiveInt.annotate(description("Length in seconds")).pipe(optional),
   aspect: VideoAspect.pipe(optional),
   resolution: VideoResolution.pipe(optional),
-  sound: Schema.Boolean.pipe(optional).annotate(
+  sound: Schema.Boolean.annotate(
     description("Whether the video has a generated soundtrack; unset leaves the model's default"),
-  ),
+  ).pipe(optional),
 }).annotate({ identifier: "Generate.VideoRequest" })
 
 export const VideoErrorReason = Schema.Literals(["failed", "cancelled", "expired", "unknown"]).annotate({

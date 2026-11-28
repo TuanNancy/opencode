@@ -20,7 +20,7 @@ Body:
 - `name: string` A short label shown in lists.
 - `trigger: Automation.Trigger`
 - `action: Automation.ActionInput`
-- `expires?: string`
+- `expires?: string` When it stops for good: an instant, a wall-clock time in tz, or "in 8 hours".
 
 Returns: `{ data: Automation.Info }`
 
@@ -55,7 +55,7 @@ Returns: `{ data: Automation.Info }`
 - `Automation.Info`: `{ id, name, projectID, sessionID, directory, trigger, tz, action, expires, status, nextDueAt, runCount, lastRunAt, lastOutcome, lastOutput, state, time }`
 - `Automation.PromptActionInput`: `{ type: "prompt"; prompt: string; to?: Automation.Target }`
 - `Automation.ShellActionInput`: `{ type: "shell"; command: string }`
-- `Automation.Target`: `{ session: string; subagent?: unknown } | { subagent: string; session?: unknown }`
+- `Automation.Target`: `{ session: string; subagent?: unknown } | { subagent: string; session?: unknown }` Where the prompt goes: { session: "ses_..." }, or { subagent: "<agent>" } to start a new child of the creating Session with that agent each run. Defaults to the creating Session.
 - `Automation.Trigger`: `Automation.Trigger.At | Automation.Trigger.Every | Automation.Trigger.Cron | Automation.Trigger.Event` When it runs: { type: "at", at: "in 20 minutes" | "2026-10-27T09:00" }, { type: "every", every: "1 hour" } or { type: "cron", cron: "0 9 * * 1-5" }, each with an optional tz. Or { type: "event", server, event, args? } for a connected MCP server advertising push delivery.
 - `Automation.Trigger.At`: `{ type: "at"; at: string; tz?: string }`
 - `Automation.Trigger.Cron`: `{ type: "cron"; cron: string; tz?: string }`

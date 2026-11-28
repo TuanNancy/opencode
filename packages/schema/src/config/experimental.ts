@@ -7,31 +7,31 @@ import { ConfigModel } from "./model.js"
 import { ConfigPolicy } from "./policy.js"
 
 export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
-  portable_shell_scanner: Schema.Boolean.pipe(optional).annotate({
+  portable_shell_scanner: Schema.Boolean.annotate({
     description: "Deprecated: the built-in shell permission scanner is now always enabled.",
-  }),
-  codemode_vm: Schema.Boolean.pipe(optional).annotate({
+  }).pipe(optional),
+  codemode_vm: Schema.Boolean.annotate({
     description: "Deprecated: ignored because Code Mode always runs on the VM.",
-  }),
-  all_flags: Schema.Boolean.pipe(optional).annotate({
+  }).pipe(optional),
+  all_flags: Schema.Boolean.annotate({
     description:
       "Enable all flags except opt-in-only flags on any build channel, like OPENCODE_FLAGS=all. Per-flag config settings take precedence over all_flags; false leaves the build defaults in effect.",
-  }),
+  }).pipe(optional),
   ...Record.map(ConfigFlag.registry, (description, key) =>
-    Schema.Boolean.pipe(optional).annotate({
+    Schema.Boolean.annotate({
       description:
         ConfigFlag.optInOnly.has(key) || ConfigFlag.localOnly.has(key)
           ? description
           : `${description} Defaults to on in local and dev builds and off in releases.`,
-    }),
+    }).pipe(optional),
   ),
   video_generate: Schema.Union([
     Schema.Boolean,
     Schema.Struct({
-      model: ConfigModel.Selection.pipe(optional).annotate({
+      model: ConfigModel.Selection.annotate({
         description:
           "Default model for the generate_video tool when the agent doesn't choose one, as providerID/modelID. Falls back to automatic selection when it isn't available.",
-      }),
+      }).pipe(optional),
     }),
   ])
     .pipe(optional)
@@ -39,17 +39,17 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
       description:
         "Settings for the generate_video tool, which is offered while a connected provider has a video model.",
     }),
-  part_rows: Schema.Boolean.pipe(optional).annotate({
+  part_rows: Schema.Boolean.annotate({
     description:
       "Write each assistant part as its own session_part row instead of rewriting the whole message on every event. Defaults to true; set false to fall back to whole-message writes.",
-  }),
+  }).pipe(optional),
   image_generate: Schema.Union([
     Schema.Boolean,
     Schema.Struct({
-      model: ConfigModel.Selection.pipe(optional).annotate({
+      model: ConfigModel.Selection.annotate({
         description:
           "Default model for the generate_image tool when the agent doesn't choose one, as providerID/modelID. Falls back to automatic selection when it isn't available.",
-      }),
+      }).pipe(optional),
     }),
   ])
     .pipe(optional)
@@ -57,9 +57,9 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
       description:
         "Settings for the generate_image tool, which is offered while a connected provider has an image model.",
     }),
-  subagent_depth: NonNegativeInt.pipe(optional).annotate({
+  subagent_depth: NonNegativeInt.annotate({
     description: "Maximum subagent nesting depth. Defaults to 1.",
-  }),
+  }).pipe(optional),
   location_idle_timeout: Schema.Union([Schema.DurationFromString, Schema.Literal(false)])
     .pipe(optional)
     .annotate({

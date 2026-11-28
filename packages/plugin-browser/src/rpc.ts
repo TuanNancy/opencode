@@ -80,9 +80,9 @@ const limit = optional(
 )
 /** The longest wait or pause; longer requests are shortened to it. */
 export const MAX_WAIT_MS = 30_000
-const timeoutMs = optional(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_WAIT_MS }))).annotate({
+const timeoutMs = optional(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_WAIT_MS })).annotate({
   description: "Timeout in milliseconds, 1–30000. Default 10000.",
-})
+}))
 const waitMs = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))
 export const TabID = Schema.String.check(Schema.isPattern(/^tab_[a-f0-9-]{36}$/u))
   .pipe(Schema.brand("Browser.TabID"))

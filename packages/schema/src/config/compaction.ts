@@ -15,13 +15,13 @@ export type Percent = typeof Percent.Type
 
 export class Info extends Schema.Class<Info>("Config.Compaction")({
   auto: Schema.Boolean.pipe(optional),
-  background: Schema.Boolean.pipe(optional).annotate({
+  background: Schema.Boolean.annotate({
     description:
       "Write the summary in the background as the session nears automatic compaction, so it does not wait for one (default: true). A summary that is never used still costs tokens.",
-  }),
+  }).pipe(optional),
   keep: Keep.pipe(optional),
-  buffer: Schema.Union([Percent, NonNegativeInt]).pipe(optional).annotate({
+  buffer: Schema.Union([Percent, NonNegativeInt]).annotate({
     description:
       'Room kept free below the model\'s context window before automatic compaction, as a share of the window from "1%" to "99%", such as "20%" to compact at 80% full. A token count is also accepted.',
-  }),
+  }).pipe(optional),
 }) {}

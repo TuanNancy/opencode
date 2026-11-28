@@ -13,6 +13,11 @@ describe("Worktree.CreateInput", () => {
     })
   })
 
+  test("keeps the directory description in the published JSON schema", () => {
+    const document = JSON.stringify(Schema.toJsonSchemaDocument(Worktree.CreateInput))
+    expect(document).toContain("Parent directory for the new worktree")
+  })
+
   test("preserves an explicit destination", () => {
     const input = { projectID: "project", directory: "/custom/worktrees" }
     expect(Schema.encodeSync(Worktree.CreateInput)(Schema.decodeUnknownSync(Worktree.CreateInput)(input))).toEqual(

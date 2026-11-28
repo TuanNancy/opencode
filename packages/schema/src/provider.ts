@@ -61,7 +61,7 @@ export const CacheWarming = Schema.Union([
     interval: Schema.Union([Schema.Literal("auto"), Schema.String])
       .pipe(optional)
       .annotate({ description: 'Duration such as "4 minutes", or "auto" (default) for 90% of the model\'s cache.ttl' }),
-    duration: Schema.String.pipe(optional).annotate({ description: 'Duration such as "30 minutes"' }),
+    duration: Schema.String.annotate({ description: 'Duration such as "30 minutes"' }).pipe(optional),
   }),
 ]).annotate({ identifier: "Provider.CacheWarming" })
 export type CacheWarming = typeof CacheWarming.Type
@@ -83,7 +83,7 @@ const Timeout = Schema.Union([Schema.Finite, Schema.Literal(false)]).pipe(option
 export const Tls = Schema.Struct({
   cert: Schema.String.annotate({ description: "PEM client certificate, usually `{file:/path/to/client.pem}`" }),
   key: Schema.String.annotate({ description: "PEM private key, usually `{file:/path/to/client.key}`" }),
-  passphrase: Schema.String.pipe(optional).annotate({ description: "Passphrase for an encrypted private key" }),
+  passphrase: Schema.String.annotate({ description: "Passphrase for an encrypted private key" }).pipe(optional),
 }).annotate({ identifier: "Provider.Tls" })
 export type Tls = typeof Tls.Type
 
