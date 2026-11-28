@@ -24,9 +24,17 @@ import { ToolOutput } from "@opencode/core/tool-output"
 import { Money } from "@opencode/schema/money"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { asc, eq } from "drizzle-orm"
-import { Cause, Deferred, Effect, Exit, Fiber, Layer } from "effect"
+import { Cause, Deferred, Effect, Exit, Fiber, Layer, Tracer } from "effect"
 import { testEffect } from "./lib/effect"
 
+const spans: Tracer.NativeSpan[] = []
+const tracer = Tracer.make({
+  span(options) {
+    const span = new Tracer.NativeSpan(options)
+    spans.push(span)
+    return span
+  },
+})
 const it = testEffect(
   Layer.merge(
     AppNodeBuilder.build(LayerNode.group([Database.node, Bus.node, SessionProjector.node, ToolOutput.node]), [
@@ -123,9 +131,12 @@ for (const fixture of [
           recoverContinuation: true,
           recoverOverflow: Effect.succeed(false),
         })
-        .pipe(Effect.exit)
+        .pipe(Effect.provideService(Tracer.Tracer, tracer), Effect.exit)
       expect(Exit.isSuccess(result)).toBe(fixture.finish === "stop")
       expect(executions).toBe(fixture.toolChoice === "none" ? 0 : 1)
+      const attempt = spans.filter((span) => span.name === "SessionStep.attempt").at(-1)
+      expect(attempt?.attributes.get("gen_ai.usage.cache_write.input_tokens")).toBe(2)
+      expect(attempt?.attributes.has("gen_ai.usage.cache_creation.input_tokens")).toBe(false)
       if (Exit.isSuccess(result))
         expect(result.value).toEqual(
           SessionStep.Outcome.Completed({ needsContinuation: fixture.toolChoice !== "none" }),
