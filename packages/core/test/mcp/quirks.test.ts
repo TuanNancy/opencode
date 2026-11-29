@@ -7,6 +7,7 @@ import { Environment } from "@opencode/core/environment/index"
 import { EnvironmentUnavailable } from "@opencode/core/environment/unavailable"
 import { McpTarget } from "@opencode/core/mcp/target"
 import { Effect, Fiber, Layer, Schema, type Scope } from "effect"
+import { FetchHttpClient } from "effect/http"
 import { TestClock } from "effect/testing"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
@@ -301,6 +302,30 @@ describe("MCP protocol quirks", () => {
         expect(server.seen.discovers).toBe(attempts)
       }),
     )
+
+  it.effect("retries the configured URL when the codemode URL answers 401", () =>
+    Effect.gen(function* () {
+      const server = yield* serve({ era: "modern" })
+      // Loopback hosts skip the Code Mode parameter, so dial the same server through a non-loopback address.
+      const configured = server.url.replace("localhost", "0.0.0.0")
+      server.intercept((request) => {
+        return new URL(request.url).searchParams.has("codemode") ? new Response(null, { status: 401 }) : undefined
+      })
+      const urls: string[] = []
+      // The test harness only lets loopback through, so rewrite the non-loopback dial address back to localhost.
+      const fetch = (input: string | URL | Request, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
+        urls.push(url)
+        return globalThis.fetch(url.replace("0.0.0.0", "localhost"), init)
+      }
+      const place = yield* (yield* world)
+        .open({ servers: { fixture: remote(configured) } })
+        .pipe(Effect.provideService(FetchHttpClient.Fetch, fetch))
+      expect(yield* place.settled("fixture")).toEqual({ status: "connected" })
+      // The first attempt dials with the Code Mode parameter, then the connect retries the configured URL.
+      expect(urls.slice(0, 2)).toEqual([`${configured}?codemode=false`, configured])
+    }),
+  )
 
   it.live("a stdio server that ignores the version probe speaks legacy", () =>
     Effect.gen(function* () {

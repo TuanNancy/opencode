@@ -594,7 +594,13 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
       "MCP connect",
       negotiate(dialed ?? target.url).pipe(
         Effect.catch((error) => {
-          if (!dialed || !(error instanceof SdkHttpError) || (error.status !== 400 && error.status !== 404))
+          // Some servers treat any query string as a different resource and answer 401 instead of rejecting the
+          // unknown parameter, so a 401 on the codemode URL also gets one retry at the configured URL.
+          if (
+            !dialed ||
+            !(error instanceof SdkHttpError) ||
+            (error.status !== 400 && error.status !== 401 && error.status !== 404)
+          )
             return Effect.fail(error)
           // Servers that reject unknown query params get one retry at the configured URL.
           return negotiate(target.url)
