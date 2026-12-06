@@ -25,7 +25,7 @@ import type {
   Toast,
 } from "@opencode/plugin/tui/context"
 import type { Placement, PlacementKind } from "./structure"
-import { infoStringToFiletype, type MarkdownCodeBlockRenderer } from "@opentui/core"
+import { infoStringToFiletype, type CliRenderer, type MarkdownCodeBlockRenderer } from "@opentui/core"
 import { useRenderer } from "@opentui/solid"
 import { useClient } from "../context/client"
 import { useData } from "../context/data"
@@ -106,6 +106,41 @@ export function usePluginHost() {
   }
 }
 
+type RendererListener = Parameters<CliRenderer["on"]>[1]
+
+/** Plugin listeners read their own Solid state; keep those reads out of the host computation that emitted. */
+export function untrackedPluginRenderer(renderer: CliRenderer): CliRenderer {
+  const listeners = new WeakMap<RendererListener, RendererListener>()
+  const wrap = (listener: RendererListener): RendererListener => {
+    const existing = listeners.get(listener)
+    if (existing) return existing
+    const wrapped = function (this: unknown, ...args: Parameters<RendererListener>) {
+      return untrack(() => listener.apply(this, args))
+    }
+    listeners.set(listener, wrapped)
+    return wrapped
+  }
+  return new Proxy(renderer, {
+    get(target, prop, receiver) {
+      if (prop === "on" || prop === "once") {
+        return (event: string | symbol, listener: RendererListener) => {
+          target[prop](event, wrap(listener))
+          return receiver
+        }
+      }
+      if (prop === "off") {
+        return (event: string | symbol, listener: RendererListener) => {
+          target.off(event, listeners.get(listener) ?? listener)
+          return receiver
+        }
+      }
+      // oxlint-disable-next-line no-restricted-globals -- The wrapper forwards any renderer member.
+      const value = Reflect.get(target, prop, target)
+      return typeof value === "function" ? value.bind(target) : value
+    },
+  })
+}
+
 // Build the API surface handed to one plugin activation: host services
 // adapted to the plugin contract, with everything registered through it
 // unwinding via `owned` when the activation is disposed.
@@ -180,7 +215,7 @@ export function createPluginContext(input: {
       return host.location.current
     },
     app: { version: host.app.version, channel: host.app.channel },
-    renderer: host.renderer,
+    renderer: untrackedPluginRenderer(host.renderer),
     client: host.client.api,
     data: host.data,
     attention: host.attention,
